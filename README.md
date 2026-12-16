@@ -1,31 +1,31 @@
 > [!Important]
-> 推荐使用 [Oiyo](https://oiyo.js.org/) 框架，一个颠覆以往认知的 UniApp 增强型工程框架
+> 推荐使用 [Oiyo](https://oiyojs.xyz/) 框架，一个颠覆以往认知的 UniApp 增强型工程框架
+>
+> <img alt="公众号二维码" src="https://cdn.jsdelivr.net/gh/skiyee/static@main/contact/wx/official-qrcode.png" width="360">
+
+> [!Tip]
+> 我们提供前端技术支持服务及定制开发，即外包需求，欢迎通过公众号与我们联系 ❤
 
 # Root
 
-借助 Vite 模拟出虚拟根组件(支持SFC的App.vue)，解决 uniapp 无法使用公共组件问题
+借助 Vite 模拟出虚拟根组件(支持SFC的App.vue)，解决 UniApp 定义入口组件问题
 
 [![NPM version](https://img.shields.io/npm/v/@uni-ku/root?color=92DCD2&labelColor=18181B&label=npm)](https://www.npmjs.com/package/@uni-ku/root)
 [![NPM downloads](https://img.shields.io/npm/dm/@uni-ku/root?color=92DCD2&labelColor=18181B&label=downloads)](https://www.npmjs.com/package/@uni-ku/root)
 [![LICENSE](https://img.shields.io/github/license/uni-ku/root?style=flat&color=92DCD2&labelColor=18181B&label=license)](https://www.npmjs.com/package/@uni-ku/root)
 
-> [!Tip]
-> 我们提供基于 Uniapp 技术支持服务及定制开发，详细需求可添加作者了解，联系QQ: 319619193
-
-> [!Note]
-> Root 支持 HBuilderX 或者 CLI 创建的 Uniapp Vue3 项目
->
-> Root 支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面，详见 [uni-app x 支持](#uni-app-x-支持)
->
-> 新增可通过 useXXX() 组合式方法调用的例子，适用于各大由此方案实现的组件库，请往下拉至例子区域
+| 支持的项目 | 项目创建方式 | 使用语法 | 使用页面 |
+| --- | --- | --- | --- |
+| UniApp Vue3 | HBuilderX / CLI | JavaScript / TypeScript | `.vue` / `.nvue` |
+| UniApp x 蒸汽模式 | HBuilderV | TypeScript | `.uvue` / `.vue` |
 
 ### 🎏 支持
 
 - 自定义虚拟根组件文件命名(App.ku.vue文件命名支持更换)
 - 更高灵活度的获取虚拟根组件实例(获取KuRootView的Ref)
-- 自动提取PageMeta到页面顶层(自动提升小程序PageMeta[用于阻止滚动穿透]组件)
+- 自动提取 PageMeta 到页面顶层(自动提升小程序PageMeta[用于阻止滚动穿透]组件)
 - 支持 nvue 页面使用虚拟根组件
-- 支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面
+- 支持 uni-app x 蒸汽模式
 
 ### 📦 安装
 
@@ -60,7 +60,7 @@ export default defineConfig({
 > [!Note]
 > **CLI**：`直接编写` 根目录下的 vite.config.(js|ts)
 >
-> **HBuilderX**：在根目录下 `创建`  vite.config.(js|ts) 并写入
+> **HBuilderX/V**：在根目录下 `创建`  vite.config.(js|ts) 并写入
 
 #### 2. 创建 `App.ku.vue`(可自定义此根组件名称，请下拉至功能参考设置)
 
@@ -90,89 +90,10 @@ const helloKuRoot = ref('Hello AppKuVue')
 > [!Note]
 > **CLI**: 需要在 `src目录` 下创建下 App.ku.vue (或自定义名称)
 >
-> **HBuilderX**: 直接在 `根目录` 下创建 App.ku.vue (或自定义名称)
+> **HBuilderX/V**: 直接在 `根目录` 下创建 App.ku.vue (或自定义名称)
 
 > [!Important]
 > 该标签与 VueRouter 中的 RouterView 功能类似，但请注意，由于Uniapp-Vue的局限性，该功能并不完全等同于VueRouter的 RouterView
-
-### uni-app x 支持
-
-插件支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面。插件不支持 uni-app x VDOM 模式和 UTS。
-
-#### 自动识别
-
-插件读取编译器设置的环境变量：
-
-| 环境变量 | 含义 |
-| --- | --- |
-| `UNI_APP_X=true` | 当前构建是 uni-app x 项目 |
-| `UNI_APP_X_VAPOR=true` | 当前构建启用蒸汽模式 |
-| `UNI_APP_X_DOM2=true` | 当前构建启用蒸汽模式（旧版编译器） |
-
-插件不需要额外选项。编译器设置 `UNI_APP_X` 和 `UNI_APP_X_VAPOR`，或设置 `UNI_APP_X` 和 `UNI_APP_X_DOM2`，插件即可识别蒸汽模式。
-
-#### 项目结构
-
-uni-app x 只使用项目根目录结构。插件自动读取项目根目录下的 `pages.json` 和根组件文件。
-
-根组件文件默认使用 `App.ku.uvue`。如果已有 `App.ku.vue` 且没有 `App.ku.uvue`，插件使用 `App.ku.vue`。两个文件都存在时，插件使用 `App.ku.uvue`。
-
-插件在 `.vue` 和 `.uvue` 页面中直接导入根组件。`.uvue` 页面不依赖 `main.ts`、`main.js` 或 `main.uts`。`main.ts` 和 `main.js` 存在时，全局组件注册注入继续生效。`main.uts` 属于 UTS，插件不处理该文件。
-
-#### 根组件和页面
-
-根组件使用 `<script setup>`。脚本不写 `lang` 时，uni-app x 蒸汽模式默认使用 TypeScript。
-
-```vue
-<!-- App.ku.uvue -->
-<script setup lang="ts">
-const title: string = 'App.ku.uvue'
-</script>
-
-<template>
-  <view>{{ title }}</view>
-  <KuRootView />
-</template>
-```
-
-页面文件使用 `.uvue`。插件在页面 `<script setup>` 中导入根组件，并把页面模板包在根组件内：
-
-```vue
-<!-- pages/index/index.uvue -->
-<script setup lang="ts">
-import GlobalKuRoot from '../../App.ku.uvue'
-
-const title: string = '首页'
-</script>
-
-<template>
-  <GlobalKuRoot>
-  <view>{{ title }}</view>
-  </GlobalKuRoot>
-</template>
-```
-
-页面没有脚本块时，插件添加 `<script setup lang="ts">` 并写入导入。
-
-`pages.json` 的页面路径可以不写扩展名。同名 `.uvue` 和 `.vue` 文件都存在时，插件使用 `.uvue` 文件。
-
-#### 选项说明
-
-| 选项 | uni-app x 蒸汽模式行为 |
-| --- | --- |
-| `rootFileName` | 默认使用 `App.ku.uvue`。显式写扩展名时，插件按该文件名查找根组件 |
-| `enabledGlobalRef` | 继续生效。根组件标签获得 `ref="uniKuRoot"`，页面模板的 `root` 属性仍优先 |
-| `enabledVirtualHost` | 忽略并报告警告。uni-app x 组件支持多个根节点，不需要 `virtualHost` |
-| `excludePages` | 继续生效。页面路径写 `.uvue`，例如 `pages/exclude.uvue` |
-
-以下输入不受支持。插件报告警告并跳过转换：
-
-| 输入 | 插件行为 |
-| --- | --- |
-| VDOM 模式的项目 | 报告警告，跳过转换 |
-| 使用 `lang="uts"` 的页面或根组件 | 报告警告，跳过转换 |
-| 蒸汽模式页面或根组件含普通 `<script>` 块 | 报告警告，跳过转换 |
-| `main.uts` 入口文件 | 不处理。`.uvue` 页面仍可直接导入根组件 |
 
 ### 🎉 功能
 
@@ -613,15 +534,6 @@ function showToast() {
 
 </details>
 
-### 📝 待办
-
-- [x] 支持热更新
-- [x] 支持VueSFC
-- [x] 支持小程序PageMeta
-- [x] 支持 nvue 页面
-- [x] 支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面
-- [ ] 补全单元测试
-
 ### 🤔 与uni-helper-layouts的区别
 
 > [!Important]
@@ -633,9 +545,18 @@ function showToast() {
 
 > [github: uni-helper-layouts](https://github.com/uni-helper/vite-plugin-uni-layouts)
 
-### 📣 社区
+## 💝 关于
 
-- QQ 交流群 ([976866565](https://qm.qq.com/q/FyHN1X5qwK))
+作者: **sky [Skiyee]** - 切图仔、全干攻城猫、轮子砖家
+
+| 平台      | 链接                                             |
+| --------- | ------------------------------------------------ |
+| 🌐 官网   | [oiyojs.xyz](https://oiyojs.xyz/)              |
+| 🐧 QQ     | [319619193](https://oiyojs.xyz/)                |
+| 🗻 掘金   | [skiyee](https://juejin.cn/user/300614247782265) |
+| 💬 公众号 | 微信搜「天空言码」或扫码关注 ↓                   |
+
+<img alt="公众号二维码" src="https://cdn.jsdelivr.net/gh/skiyee/static@main/contact/wx/official-qrcode.png" width="360">
 
 ### 🏝 周边
 
@@ -657,12 +578,12 @@ function showToast() {
 
 #### 微信赞赏
 
-<img src="https://cdn.jsdelivr.net/gh/Skiyee/sponsors@main/assets/wechat-pay.png" alt="wechat-pay" width="320" />
+<img src="https://cdn.jsdelivr.net/gh/skiyee/sponsors@main/assets/wechat-pay.png" alt="wechat-pay" width="320" />
 
 #### 赞赏榜单
 
 <p align="center">
-  <a href="https://github.com/Skiyee/sponsors">
-    <img alt="sponsors" src="https://cdn.jsdelivr.net/gh/Skiyee/Skiyee@main/sponsors.svg"/>
+  <a href="https://oiyojs.xyz/support/sponsorship">
+    <img alt="赞赏伙伴" src="https://cdn.jsdelivr.net/gh/skiyee/sponsors@main/skiyee-sponsors.svg" />
   </a>
 </p>
