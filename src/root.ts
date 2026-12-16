@@ -1,11 +1,11 @@
 import { MagicString } from '@vue/compiler-sfc'
 
-import { parseSFC } from './utils'
+import { isUniAppXVapor, parseSFC } from './utils'
 
-export async function registerKuApp(code: string, fileName: string = 'App.ku') {
+export async function registerKuApp(code: string, importPath: string = './App.ku.vue') {
   const ms = new MagicString(code)
 
-  const importCode = `import GlobalKuRoot from "./${fileName}.vue";`
+  const importCode = `import GlobalKuRoot from "${importPath}";`
 
   const vueUseComponentCode = `app.component("global-ku-root", GlobalKuRoot);`
 
@@ -24,6 +24,11 @@ export async function rebuildKuApp(code: string, enabledVirtualHost: boolean = f
   ms.replace(rootTagNameRE, '<slot />')
 
   if (enabledVirtualHost) {
+    if (isUniAppXVapor()) {
+      console.warn('[vite-plugin-uni-root] enabledVirtualHost is ignored in uni-app-x vapor mode; components support multiple root nodes without it')
+      return ms
+    }
+
     const sfc = await parseSFC(code)
     if (sfc.script) {
       return ms
