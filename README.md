@@ -15,6 +15,8 @@
 > [!Note]
 > Root 支持 HBuilderX 或者 CLI 创建的 Uniapp Vue3 项目
 >
+> Root 支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面，详见 [uni-app x 支持](#uni-app-x-支持)
+>
 > 新增可通过 useXXX() 组合式方法调用的例子，适用于各大由此方案实现的组件库，请往下拉至例子区域
 
 ### 🎏 支持
@@ -23,6 +25,7 @@
 - 更高灵活度的获取虚拟根组件实例(获取KuRootView的Ref)
 - 自动提取PageMeta到页面顶层(自动提升小程序PageMeta[用于阻止滚动穿透]组件)
 - 支持 nvue 页面使用虚拟根组件
+- 支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面
 
 ### 📦 安装
 
@@ -91,6 +94,85 @@ const helloKuRoot = ref('Hello AppKuVue')
 
 > [!Important]
 > 该标签与 VueRouter 中的 RouterView 功能类似，但请注意，由于Uniapp-Vue的局限性，该功能并不完全等同于VueRouter的 RouterView
+
+### uni-app x 支持
+
+插件支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面。插件不支持 uni-app x VDOM 模式和 UTS。
+
+#### 自动识别
+
+插件读取编译器设置的环境变量：
+
+| 环境变量 | 含义 |
+| --- | --- |
+| `UNI_APP_X=true` | 当前构建是 uni-app x 项目 |
+| `UNI_APP_X_VAPOR=true` | 当前构建启用蒸汽模式 |
+| `UNI_APP_X_DOM2=true` | 当前构建启用蒸汽模式（旧版编译器） |
+
+插件不需要额外选项。编译器设置 `UNI_APP_X` 和 `UNI_APP_X_VAPOR`，或设置 `UNI_APP_X` 和 `UNI_APP_X_DOM2`，插件即可识别蒸汽模式。
+
+#### 项目结构
+
+uni-app x 只使用项目根目录结构。插件自动读取项目根目录下的 `pages.json` 和根组件文件。
+
+根组件文件默认使用 `App.ku.uvue`。如果已有 `App.ku.vue` 且没有 `App.ku.uvue`，插件使用 `App.ku.vue`。两个文件都存在时，插件使用 `App.ku.uvue`。
+
+插件在 `.vue` 和 `.uvue` 页面中直接导入根组件。`.uvue` 页面不依赖 `main.ts`、`main.js` 或 `main.uts`。`main.ts` 和 `main.js` 存在时，全局组件注册注入继续生效。`main.uts` 属于 UTS，插件不处理该文件。
+
+#### 根组件和页面
+
+根组件使用 `<script setup>`。脚本不写 `lang` 时，uni-app x 蒸汽模式默认使用 TypeScript。
+
+```vue
+<!-- App.ku.uvue -->
+<script setup lang="ts">
+const title: string = 'App.ku.uvue'
+</script>
+
+<template>
+  <view>{{ title }}</view>
+  <KuRootView />
+</template>
+```
+
+页面文件使用 `.uvue`。插件在页面 `<script setup>` 中导入根组件，并把页面模板包在根组件内：
+
+```vue
+<!-- pages/index/index.uvue -->
+<script setup lang="ts">
+import GlobalKuRoot from '../../App.ku.uvue'
+
+const title: string = '首页'
+</script>
+
+<template>
+  <GlobalKuRoot>
+  <view>{{ title }}</view>
+  </GlobalKuRoot>
+</template>
+```
+
+页面没有脚本块时，插件添加 `<script setup lang="ts">` 并写入导入。
+
+`pages.json` 的页面路径可以不写扩展名。同名 `.uvue` 和 `.vue` 文件都存在时，插件使用 `.uvue` 文件。
+
+#### 选项说明
+
+| 选项 | uni-app x 蒸汽模式行为 |
+| --- | --- |
+| `rootFileName` | 默认使用 `App.ku.uvue`。显式写扩展名时，插件按该文件名查找根组件 |
+| `enabledGlobalRef` | 继续生效。根组件标签获得 `ref="uniKuRoot"`，页面模板的 `root` 属性仍优先 |
+| `enabledVirtualHost` | 忽略并报告警告。uni-app x 组件支持多个根节点，不需要 `virtualHost` |
+| `excludePages` | 继续生效。页面路径写 `.uvue`，例如 `pages/exclude.uvue` |
+
+以下输入不受支持。插件报告警告并跳过转换：
+
+| 输入 | 插件行为 |
+| --- | --- |
+| VDOM 模式的项目 | 报告警告，跳过转换 |
+| 使用 `lang="uts"` 的页面或根组件 | 报告警告，跳过转换 |
+| 蒸汽模式页面或根组件含普通 `<script>` 块 | 报告警告，跳过转换 |
+| `main.uts` 入口文件 | 不处理。`.uvue` 页面仍可直接导入根组件 |
 
 ### 🎉 功能
 
@@ -537,6 +619,7 @@ function showToast() {
 - [x] 支持VueSFC
 - [x] 支持小程序PageMeta
 - [x] 支持 nvue 页面
+- [x] 支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 页面
 - [ ] 补全单元测试
 
 ### 🤔 与uni-helper-layouts的区别

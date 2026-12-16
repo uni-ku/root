@@ -4,11 +4,46 @@ import { MagicString } from '@vue/compiler-sfc'
 
 import { findNode, parseSFC } from './utils'
 
-export async function transformPage(code: string, enabledGlobalRef = false) {
-  const sfc = await parseSFC(code)
+export function getVaporPageIssue(sfc: SFCDescriptor): string | undefined {
+  const scriptLangs = [sfc.scriptSetup?.lang, sfc.script?.lang]
+    .filter((lang): lang is string => typeof lang === 'string')
+    .map(lang => lang.trim().toLowerCase())
+
+  if (scriptLangs.includes('uts')) {
+    return 'uses UTS, which is not supported; use TypeScript instead'
+  }
+
+  if (sfc.script) {
+    return 'uses a plain <script> block, which vapor mode does not support; use <script setup>'
+  }
+}
+
+export async function transformPage(code: string, enabledGlobalRef = false, parsedSfc?: SFCDescriptor) {
+  const sfc = parsedSfc ?? await parseSFC(code)
   const ms = new MagicString(code)
 
   wrapTemplate(ms, sfc, 'global-ku-root', getPageRootRefSource(sfc, enabledGlobalRef))
+
+  return ms
+}
+
+export async function transformVaporPage(
+  code: string,
+  componentImportPath: string,
+  enabledGlobalRef = false,
+  parsedSfc?: SFCDescriptor,
+) {
+  const sfc = parsedSfc ?? await parseSFC(code)
+  const ms = new MagicString(code)
+
+  wrapTemplate(ms, sfc, 'GlobalKuRoot', getPageRootRefSource(sfc, enabledGlobalRef))
+
+  if (sfc.scriptSetup) {
+    ms.appendLeft(sfc.scriptSetup.loc.start.offset, getRootComponentImport(componentImportPath))
+  }
+  else {
+    ms.prepend(`<script setup lang="ts">\n${getRootComponentImport(componentImportPath)}</script>\n`)
+  }
 
   return ms
 }
@@ -20,15 +55,15 @@ export async function transformNvuePage(code: string, componentImportPath: strin
   wrapTemplate(ms, sfc, 'GlobalKuRoot', getPageRootRefSource(sfc, enabledGlobalRef))
 
   if (sfc.scriptSetup) {
-    ms.appendLeft(sfc.scriptSetup.loc.start.offset, getNvueRootImport(componentImportPath))
+    ms.appendLeft(sfc.scriptSetup.loc.start.offset, getRootComponentImport(componentImportPath))
   }
   else if (sfc.script) {
-    ms.appendLeft(sfc.script.loc.start.offset, getNvueRootImport(componentImportPath))
+    ms.appendLeft(sfc.script.loc.start.offset, getRootComponentImport(componentImportPath))
     ensureNvueOptionsComponent(ms, sfc.script)
   }
   else {
     ms.append(
-      `\n<script>\n${getNvueRootImport(componentImportPath)}export default {\n  components: { GlobalKuRoot },\n}\n</script>\n`,
+      `\n<script>\n${getRootComponentImport(componentImportPath)}export default {\n  components: { GlobalKuRoot },\n}\n</script>\n`,
     )
   }
 
@@ -67,7 +102,7 @@ function wrapTemplate(ms: MagicString, sfc: SFCDescriptor, tagName: string, root
   }
 }
 
-function getNvueRootImport(componentImportPath: string) {
+function getRootComponentImport(componentImportPath: string) {
   return `import GlobalKuRoot from '${componentImportPath}'\n`
 }
 
