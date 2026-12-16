@@ -1,7 +1,6 @@
 import { MagicString } from '@vue/compiler-sfc'
 
-import { isUniAppXVapor } from './uni-app-x'
-import { parseSFC } from './utils'
+import { isUniAppXVapor, parseSFC } from './utils'
 
 export async function registerKuApp(code: string, importPath: string = './App.ku.vue') {
   const ms = new MagicString(code)

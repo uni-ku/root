@@ -9,8 +9,7 @@ import { createFilter, normalizePath } from 'vite'
 
 import { getVaporPageIssue, transformNvuePage, transformPage, transformVaporPage } from './page'
 import { rebuildKuApp, registerKuApp } from './root'
-import { isUniAppXProject, isUniAppXVapor, resolveProjectRoot } from './uni-app-x'
-import { getRelativePath, loadPagePaths, normalizePlatformPath, parseSFC, resolveRootFileName, toArray } from './utils'
+import { getRelativePath, isUniAppXProject, isUniAppXVapor, loadPagePaths, normalizePlatformPath, parseSFC, resolveProjectRoot, resolveRootFileName, toArray } from './utils'
 
 interface UniKuRootOptions {
   /**
