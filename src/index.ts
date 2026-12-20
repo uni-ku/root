@@ -1,4 +1,4 @@
-import type { MagicString, SFCDescriptor } from '@vue/compiler-sfc'
+import type { MagicString } from '@vue/compiler-sfc'
 import type { FSWatcher } from 'chokidar'
 import type { Plugin } from 'vite'
 
@@ -7,9 +7,9 @@ import { resolve } from 'node:path'
 import chokidar from 'chokidar'
 import { createFilter, normalizePath } from 'vite'
 
-import { getVaporPageIssue, transformNvuePage, transformPage, transformVaporPage } from './page'
+import { transformNvuePage, transformPage } from './page'
 import { rebuildKuApp, registerKuApp } from './root'
-import { getRelativePath, isUniAppXProject, isUniAppXVapor, loadPagePaths, normalizePlatformPath, parseSFC, resolveProjectRoot, resolveRootFileName, toArray } from './utils'
+import { getRelativePath, loadPagePaths, normalizePlatformPath, resolveProjectRoot, resolveRootFileName, toArray } from './utils'
 
 interface UniKuRootOptions {
   /**
@@ -24,7 +24,7 @@ interface UniKuRootOptions {
    */
   enabledGlobalRef?: boolean;
   /**
-   * 根文件名，注意不要携带 .vue
+   * 根文件名，后缀可省略；省略时自动识别 .vue / .uvue / .nvue
    * @default 'App.ku'
    */
   rootFileName?: string;
@@ -89,22 +89,6 @@ export default function UniKuRoot(options?: UniKuRootOptions): Plugin {
         return
       }
 
-      if (isUniAppXProject() && !isUniAppXVapor()) {
-        console.warn(`[vite-plugin-uni-root] "${id}" is in a uni-app-x project in VDOM mode; VDOM mode is not supported, skipping`)
-        return
-      }
-
-      let vaporSfc: SFCDescriptor | undefined
-      if (isUniAppXVapor() && (isKuRoot || isPage)) {
-        vaporSfc = await parseSFC(code)
-        const issue = getVaporPageIssue(vaporSfc)
-        if (issue) {
-          const target = isKuRoot ? 'root component' : 'page'
-          console.warn(`[vite-plugin-uni-root] ${target} "${id}" ${issue}, skipping`)
-          return
-        }
-      }
-
       let ms: MagicString | null = null
 
       if (isMain) {
@@ -116,19 +100,9 @@ export default function UniKuRoot(options?: UniKuRootOptions): Plugin {
       }
 
       if (isPage) {
-        if (isUniAppXVapor()) {
-          ms = await transformVaporPage(
-            code,
-            getRelativePath(id, appKuPath),
-            options.enabledGlobalRef,
-            vaporSfc,
-          )
-        }
-        else {
-          ms = id.endsWith('.nvue')
-            ? await transformNvuePage(code, getRelativePath(id, appKuPath), options.enabledGlobalRef)
-            : await transformPage(code, options.enabledGlobalRef)
-        }
+        ms = id.endsWith('.nvue')
+          ? await transformNvuePage(code, getRelativePath(id, appKuPath), options.enabledGlobalRef)
+          : await transformPage(code, options.enabledGlobalRef)
       }
 
       if (ms) {

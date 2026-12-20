@@ -1,0 +1,14 @@
+<script>
+import ExistingRoot from '../App.ku.nvue'
+
+export default {
+  components: { ExistingRoot },
+  data() {
+    return { title: 'NVUE' }
+  },
+}
+</script>
+
+<template root="kuRoot">
+  <view>{{ title }}</view>
+</template>

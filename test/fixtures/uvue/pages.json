@@ -1,0 +1,16 @@
+{
+  "pages": [
+    {
+      "path": "pages/index"
+    },
+    {
+      "path": "pages/options"
+    },
+    {
+      "path": "pages/uts"
+    },
+    {
+      "path": "pages/no-script"
+    }
+  ]
+}

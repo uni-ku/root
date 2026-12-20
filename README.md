@@ -16,8 +16,8 @@
 
 | 支持的项目 | 项目创建方式 | 使用语法 | 使用页面 |
 | --- | --- | --- | --- |
-| UniApp Vue3 | HBuilderX / CLI | JavaScript / TypeScript | `.vue` / `.nvue` |
-| UniApp x 蒸汽模式 | HBuilderV | TypeScript | `.uvue` / `.vue` |
+| UniApp Vue3 | HBuilderX / CLI | JavaScript / TypeScript | `.vue` / `.uvue` / `.nvue` |
+| UniApp x（VDOM / 蒸汽模式） | HBuilderX / HBuilderV | TypeScript | `.vue` / `.uvue` / `.nvue` |
 
 ### 🎏 支持
 
@@ -25,7 +25,7 @@
 - 更高灵活度的获取虚拟根组件实例(获取KuRootView的Ref)
 - 自动提取 PageMeta 到页面顶层(自动提升小程序PageMeta[用于阻止滚动穿透]组件)
 - 支持 nvue 页面使用虚拟根组件
-- 支持 uni-app x 蒸汽模式
+- 支持 uni-app x 非 App 端的 VDOM 模式及蒸汽模式
 
 ### 📦 安装
 

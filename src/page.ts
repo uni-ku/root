@@ -4,46 +4,11 @@ import { MagicString } from '@vue/compiler-sfc'
 
 import { findNode, parseSFC } from './utils'
 
-export function getVaporPageIssue(sfc: SFCDescriptor): string | undefined {
-  const scriptLangs = [sfc.scriptSetup?.lang, sfc.script?.lang]
-    .filter((lang): lang is string => typeof lang === 'string')
-    .map(lang => lang.trim().toLowerCase())
-
-  if (scriptLangs.includes('uts')) {
-    return 'uses UTS, which is not supported; use TypeScript instead'
-  }
-
-  if (sfc.script) {
-    return 'uses a plain <script> block, which vapor mode does not support; use <script setup>'
-  }
-}
-
-export async function transformPage(code: string, enabledGlobalRef = false, parsedSfc?: SFCDescriptor) {
-  const sfc = parsedSfc ?? await parseSFC(code)
+export async function transformPage(code: string, enabledGlobalRef = false) {
+  const sfc = await parseSFC(code)
   const ms = new MagicString(code)
 
   wrapTemplate(ms, sfc, 'global-ku-root', getPageRootRefSource(sfc, enabledGlobalRef))
-
-  return ms
-}
-
-export async function transformVaporPage(
-  code: string,
-  componentImportPath: string,
-  enabledGlobalRef = false,
-  parsedSfc?: SFCDescriptor,
-) {
-  const sfc = parsedSfc ?? await parseSFC(code)
-  const ms = new MagicString(code)
-
-  wrapTemplate(ms, sfc, 'GlobalKuRoot', getPageRootRefSource(sfc, enabledGlobalRef))
-
-  if (sfc.scriptSetup) {
-    ms.appendLeft(sfc.scriptSetup.loc.start.offset, getRootComponentImport(componentImportPath))
-  }
-  else {
-    ms.prepend(`<script setup lang="ts">\n${getRootComponentImport(componentImportPath)}</script>\n`)
-  }
 
   return ms
 }

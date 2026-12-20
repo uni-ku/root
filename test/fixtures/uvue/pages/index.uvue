@@ -1,0 +1,10 @@
+<script setup>
+import { ref } from 'vue'
+
+const title: string = 'Home'
+const uniKuRoot = ref()
+</script>
+
+<template>
+  <view>{{ title }}</view>
+</template>

@@ -1,0 +1,11 @@
+<script>
+export default {
+  data() {
+    return { title: 'NVUE' }
+  },
+}
+</script>
+
+<template>
+  <view>{{ title }}</view>
+</template>

@@ -1,0 +1,17 @@
+{
+  "pages": [
+    {
+      "path": "pages/index"
+    }
+  ],
+  "subpackages": [
+    {
+      "root": "packages/example",
+      "pages": [
+        {
+          "path": "pages/detail"
+        }
+      ]
+    }
+  ]
+}

@@ -52,8 +52,7 @@ export async function parseSFC(code: string): Promise<SFCDescriptor> {
   }
 }
 
-const PAGE_FILE_EXTS = ['.vue', '.nvue']
-const UNI_APP_X_PAGE_FILE_EXTS = ['.uvue', '.vue']
+const PAGE_FILE_EXTS = ['.vue', '.nvue', '.uvue']
 
 export function formatPagePaths(root: string, path: string): string[] {
   const joinedPath = join(root, path)
@@ -63,20 +62,15 @@ export function formatPagePaths(root: string, path: string): string[] {
     return [normalizePath(joinedPath)]
   }
 
-  const uniAppX = isUniAppXProject()
-  const pageFilePaths = (uniAppX ? UNI_APP_X_PAGE_FILE_EXTS : PAGE_FILE_EXTS)
+  const pageFilePaths = PAGE_FILE_EXTS
     .map(fileExt => `${joinedPath}${fileExt}`)
     .filter(filePath => existsSync(filePath))
-
-  if (uniAppX) {
-    return [normalizePath(pageFilePaths[0] || `${joinedPath}.uvue`)]
-  }
 
   if (pageFilePaths.length) {
     return pageFilePaths.map(filePath => normalizePath(filePath))
   }
 
-  return [normalizePath(`${joinedPath}.vue`)]
+  return [normalizePath(`${joinedPath}${isUniAppXProject() ? '.uvue' : '.vue'}`)]
 }
 
 export function formatPagePath(root: string, path: string) {
@@ -177,7 +171,7 @@ export function findNode(sfc: SFCDescriptor, rawTagName: string): TagNode | unde
 export function normalizePlatformPath(id: string) {
   const idExt = extname(id)
 
-  if (idExt !== '.vue' && idExt !== '.uvue') {
+  if (!PAGE_FILE_EXTS.includes(idExt)) {
     return id
   }
 
@@ -198,25 +192,14 @@ export function toArray<T>(value: T | T[]): T[] {
 }
 
 export function resolveRootFileName(rootPath: string, rootFileName: string): string {
-  if (rootFileName.endsWith('.vue') || rootFileName.endsWith('.uvue')) {
+  if (PAGE_FILE_EXTS.includes(extname(rootFileName))) {
     return rootFileName
   }
 
-  if (!isUniAppXProject()) {
-    return `${rootFileName}.vue`
-  }
-
-  const uvueFileName = `${rootFileName}.uvue`
-  if (existsSync(join(rootPath, uvueFileName))) {
-    return uvueFileName
-  }
-
-  const vueFileName = `${rootFileName}.vue`
-  if (existsSync(join(rootPath, vueFileName))) {
-    return vueFileName
-  }
-
-  return uvueFileName
+  const defaultFileExt = isUniAppXProject() ? '.uvue' : '.vue'
+  const rootFileNames = [defaultFileExt, ...PAGE_FILE_EXTS.filter(fileExt => fileExt !== defaultFileExt)]
+    .map(fileExt => `${rootFileName}${fileExt}`)
+  return rootFileNames.find(fileName => existsSync(join(rootPath, fileName))) || rootFileNames[0]
 }
 
 export function getRelativePath(fromFile: string, toFile: string) {
