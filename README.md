@@ -64,6 +64,10 @@ export default defineConfig({
 
 #### 2. 创建 `App.ku.vue`(可自定义此根组件名称，请下拉至功能参考设置)
 
+> [!Important]
+> **小程序端失效问题：由于 uni-app x 内部自动移除了后缀导致的**：
+> 临时方案：将根组件重命名为 `Root.vue` 或 `Root.uvue`，并配置 `UniKuRoot({ rootFileName: 'Root' })`，避免在文件名中使用额外的点号。插件默认配置仍为 `App.ku`。等待 dcloud 修复后，就无需再次设置了
+
 通过标签 `<KuRootView />` 或 `<ku-root-view />` 指定视图存放位置，并且可以将该标签放置到 `template` 内任意位置，**但仅可有一个**
 
 ```vue
